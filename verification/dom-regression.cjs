@@ -46,6 +46,9 @@ evaluate(controller.slice(0,controller.indexOf(entry)));
 async function run() {
   evaluate('state.language = "en"');
   assert.equal(evaluate('memberApiOrigin()'), 'https://app-stage.inzenity.id');
+  const policy = read('index.html').match(/connect-src ([^;"]+)/);
+  assert.ok(policy, 'The packaged app requires an explicit connection policy');
+  assert.deepEqual(policy[1].trim().split(/\s+/).sort(), ["'self'", evaluate('memberApiOrigin()')].sort());
   assert.equal(await evaluate('restoreSession()'), false);
   evaluate('async function fetch() { throw new TypeError("offline"); }');
   for (const screen of screens) {
