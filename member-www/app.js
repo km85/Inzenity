@@ -2024,6 +2024,8 @@ async function loadProfile() {
 }
 
 async function restoreSession() {
+  // Native HTTP may retain cookies beyond the lifetime of the WebView.
+  if (!sessionStorage.getItem("api_token")) return false;
   try {
     const result = await api("/api/auth/me");
     if (result.user.role !== "member") {

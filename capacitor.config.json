@@ -2,6 +2,10 @@
 	"appId": "com.inzenity.app",
 	"appName": "Inzenity",
 	"webDir": "member-www",
+	"android": {
+		"loggingBehavior": "none",
+		"webContentsDebuggingEnabled": false
+	},
 	"plugins": {
 		"CapacitorHttp": {
 			"enabled": true

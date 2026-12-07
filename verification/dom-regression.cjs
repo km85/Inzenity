@@ -35,7 +35,8 @@ doc.getElementById = id => doc.querySelector('#' + id);
 const screens = ['tools', 'merchant-detail', 'home'].map(n => doc.getElementById('screen-' + n));
 doc.querySelectorAll = key => key === '.screen' ? screens : [];
 const window = {scrollTo() {}};
-const sandbox = vm.createContext({document: doc, window, URL, clearTimeout});
+const sessionStorage = {getItem() { return null; }};
+const sandbox = vm.createContext({document: doc, window, URL, clearTimeout, sessionStorage});
 function evaluate(code) { return vm.runInContext(code, sandbox); }
 for (const name of ['member-v2/config.js','member-v2/member.js']) evaluate(read(name));
 const controller = read('app.js');
@@ -44,7 +45,9 @@ assert.equal(controller.split(entry).length,2);
 evaluate(controller.slice(0,controller.indexOf(entry)));
 async function run() {
   evaluate('state.language = "en"');
-  assert.throws(() => evaluate('memberApiOrigin()'), /HTTPS/);
+  assert.equal(evaluate('memberApiOrigin()'), 'https://app-stage.inzenity.id');
+  assert.equal(await evaluate('restoreSession()'), false);
+  evaluate('async function fetch() { throw new TypeError("offline"); }');
   for (const screen of screens) {
     assert.equal(typeof screen.replaceChildren, 'undefined');
     screen.appendChild(new TestNode('prior-content'));
@@ -61,9 +64,9 @@ async function run() {
   await evaluate('renderMerchantDetail(1)');
   assert.equal(merchant.children.length, 1);
   assert.equal(merchant.children[0].tag,'p');
-  assert.match(merchant.children[0].textContent, /approved HTTPS/);
+  assert.match(merchant.children[0].textContent, /Could not connect/);
   assert.equal(doc.querySelector('#connectionNotice').querySelector('span').textContent, merchant.children[0].textContent);
-  console.log('PASS disconnected merchant error replaces stale product content and displays the reason');
+  console.log('PASS offline merchant error replaces stale product content and displays the reason');
   const tools = screens[0];
   tools.appendChild(new TestNode('prior-tool'));
   assert(evaluate('navigateMemberTool("#plate")'));
